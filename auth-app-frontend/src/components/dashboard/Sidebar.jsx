@@ -1,20 +1,21 @@
-import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import {
-  LayoutDashboard,
-  KeyRound,
-  LogOut,
-  ShieldCheck,
-  Layers,
-  Trash2,
-  Menu,
-  X,
-  Sparkles,
-  Settings,
-  HelpCircle,
-} from "lucide-react";
 import { useLogout } from "@/hooks/useAuth";
+import {
+  HelpCircle,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useState } from "react";
 import toast from "react-hot-toast";
+import { NavLink, useNavigate } from "react-router-dom";
+
+import { DeleteAccountModal } from "./DeleteAccountModal";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard", end: true },
@@ -26,7 +27,6 @@ const navItems = [
 const secondaryItems = [
   { to: "/help", icon: HelpCircle, label: "Help & Support" },
   {
-    to: "/delete-account",
     icon: Trash2,
     label: "Delete Account",
     dangerous: true,
@@ -34,7 +34,7 @@ const secondaryItems = [
 ];
 
 const navLinkClass =
-  (label, dangerous) =>
+  (_label, dangerous) =>
   ({ isActive }) =>
     `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
       isActive
@@ -47,6 +47,7 @@ const navLinkClass =
 const SidebarContent = ({ onClose }) => {
   const navigate = useNavigate();
   const { logout, isLoading } = useLogout();
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -61,6 +62,10 @@ const SidebarContent = ({ onClose }) => {
 
   return (
     <div className="flex flex-col h-full bg-background border-r border-border/50">
+      <DeleteAccountModal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+      />
       {/* Brand */}
       <div className="flex items-center justify-between px-6 h-16 border-b border-border/40 shrink-0">
         <div className="flex items-center gap-3">
@@ -99,17 +104,31 @@ const SidebarContent = ({ onClose }) => {
           <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
             Support & Settings
           </p>
-          {secondaryItems.map(({ to, icon: Icon, label, dangerous }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={navLinkClass(label, dangerous)}
-              onClick={() => onClose?.()}
-            >
-              <Icon size={18} />
-              {label}
-            </NavLink>
-          ))}
+          {secondaryItems.map(({ to, icon: Icon, label, dangerous }) =>
+            to ? (
+              <NavLink
+                key={to}
+                to={to}
+                className={navLinkClass(label, dangerous)}
+                onClick={() => onClose?.()}
+              >
+                <Icon size={18} />
+                {label}
+              </NavLink>
+            ) : (
+              <button
+                key={label}
+                className={navLinkClass(label, dangerous)({})}
+                onClick={() => {
+                  setDeleteModalOpen(true);
+                  onClose?.();
+                }}
+              >
+                <Icon size={18} />
+                {label}
+              </button>
+            ),
+          )}
         </div>
       </nav>
 
