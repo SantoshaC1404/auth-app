@@ -62,10 +62,12 @@ const SidebarContent = ({ onClose }) => {
 
   return (
     <div className="flex flex-col h-full bg-background border-r border-border/50">
+      {/* Delete Account Modal */}
       <DeleteAccountModal
         isOpen={deleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}
       />
+
       {/* Brand */}
       <div className="flex items-center justify-between px-6 h-16 border-b border-border/40 shrink-0">
         <div className="flex items-center gap-3">
@@ -118,7 +120,7 @@ const SidebarContent = ({ onClose }) => {
             ) : (
               <button
                 key={label}
-                className={navLinkClass(label, dangerous)({})}
+                className={`${navLinkClass(label, dangerous)({})} cursor-pointer`}
                 onClick={() => {
                   setDeleteModalOpen(true);
                   onClose?.();

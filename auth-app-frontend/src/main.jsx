@@ -1,22 +1,22 @@
 import { createRoot } from "react-dom/client";
-import "./index.css";
-import App from "./App.jsx";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import About from "./pages/About.jsx";
-import Login from "./pages/Login.jsx";
-import RootLayout from "./pages/RootLayout.jsx";
-import Signup from "./pages/Signup.jsx";
-import Services from "./pages/Services.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import { ThemeProvider } from "./components/theme-provider.jsx";
 import { Toaster } from "react-hot-toast";
-import OAuthSuccess from "./pages/OAuthSuccess.jsx";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import App from "./App.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import PublicRoute from "./components/PublicRoute.jsx";
-import ChangePassword from "./pages/ChangePassword.jsx";
-import ForgotPassword from "./pages/ForgotPassword.jsx";
 import SessionGuard from "./components/SessionGuard.jsx";
-import DeleteAccount from "./pages/DeleteAccount.jsx";
+import { ThemeProvider } from "./components/theme-provider.jsx";
+import "./index.css";
+import About from "./pages/About.jsx";
+import ChangePassword from "./pages/ChangePassword.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import Login from "./pages/Login.jsx";
+import OAuthSuccess from "./pages/OAuthSuccess.jsx";
+import RootLayout from "./pages/RootLayout.jsx";
+import Services from "./pages/Services.jsx";
+import Signup from "./pages/Signup.jsx";
+
 createRoot(document.getElementById("root")).render(
   <ThemeProvider>
     <BrowserRouter>
@@ -44,7 +44,6 @@ createRoot(document.getElementById("root")).render(
               <Route path="about" element={<About />} />
               <Route path="services" element={<Services />} />
               <Route path="change-password" element={<ChangePassword />} />
-              <Route path="delete-account" element={<DeleteAccount />} />
               <Route path="logout" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
