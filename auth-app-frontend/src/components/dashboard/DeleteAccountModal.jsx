@@ -17,7 +17,7 @@ export const DeleteAccountModal = ({ isOpen, onClose }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[440px] border-border bg-card shadow-2xl z-[100] rounded-2xl p-6 overflow-hidden">
+      <DialogContent className="max-w-110 border-border bg-card shadow-2xl z-100 rounded-2xl p-6 overflow-hidden">
         <DialogHeader className="space-y-4 text-left sm:text-left">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center text-destructive shrink-0">
