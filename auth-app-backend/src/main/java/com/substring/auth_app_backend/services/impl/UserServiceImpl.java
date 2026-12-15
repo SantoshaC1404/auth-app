@@ -1,11 +1,14 @@
 package com.substring.auth_app_backend.services.impl;
 
+import com.substring.auth_app_backend.config.AppConstants;
 import com.substring.auth_app_backend.dtos.UserDto;
+import com.substring.auth_app_backend.entities.Role;
 import com.substring.auth_app_backend.entities.User;
 import com.substring.auth_app_backend.enums.Provider;
 import com.substring.auth_app_backend.exceptions.ResourceAlreadyExistException;
 import com.substring.auth_app_backend.exceptions.ResourceNotFoundException;
 import com.substring.auth_app_backend.helpers.UserHelper;
+import com.substring.auth_app_backend.repositories.RoleRepository;
 import com.substring.auth_app_backend.repositories.UserRepository;
 import com.substring.auth_app_backend.services.UserService;
 import lombok.AllArgsConstructor;
@@ -14,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.UUID;
 
 @Service
@@ -22,6 +26,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
 
@@ -34,10 +39,19 @@ public class UserServiceImpl implements UserService {
             throw new ResourceAlreadyExistException("Email already exist.");
         }
 
-        //  role assigned for user ___ for authentication.
         User user = modelMapper.map(userDto, User.class);
         user.setProvider(userDto.getProvider() != null ? userDto.getProvider() : Provider.LOCAL);
-//        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+
+        // Assign default role if user has no roles assigned
+        if (user.getRoles() == null || user.getRoles().isEmpty()) {
+            Role userRole = roleRepository.findByName(AppConstants.ROLE_USER)
+                    .orElseGet(() -> roleRepository.save(Role.builder().name(AppConstants.ROLE_USER).build()));
+            if (user.getRoles() == null) {
+                user.setRoles(new HashSet<>());
+            }
+            user.getRoles().add(userRole);
+        }
+
         User savedUser = userRepository.save(user);
 
         return modelMapper.map(savedUser, UserDto.class);
