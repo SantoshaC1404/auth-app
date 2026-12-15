@@ -1,14 +1,16 @@
 package com.substring.auth_app_backend.security;
 
+import com.substring.auth_app_backend.config.AppConstants;
 import com.substring.auth_app_backend.entities.RefreshToken;
+import com.substring.auth_app_backend.entities.Role;
 import com.substring.auth_app_backend.entities.User;
 import com.substring.auth_app_backend.enums.Provider;
 import com.substring.auth_app_backend.repositories.RefreshTokenRepository;
+import com.substring.auth_app_backend.repositories.RoleRepository;
 import com.substring.auth_app_backend.repositories.UserRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +23,8 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Component
@@ -29,6 +33,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final JwtService jwtService;
     private final CookieService cookieService;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -52,7 +57,10 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         logger.info("registrationId: {}", registrationId);
         logger.info("User attributes: {}", oAuth2User.getAttributes().toString());
 
-        User user;
+        Role userRole = roleRepository.findByName(AppConstants.ROLE_USER)
+        .orElseGet(() -> roleRepository.save(Role.builder().name(AppConstants.ROLE_USER).build()));
+
+User user;
         switch (registrationId) {
             case "google" -> {
                 String googleId = oAuth2User.getAttributes().getOrDefault("sub", "").toString();
@@ -67,6 +75,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
                         .provider(Provider.GOOGLE)
                         .providerId(googleId)
                         .enabled(true)
+                        .roles(new HashSet<>(Set.of(userRole)))
                         .build();
 
                 // Here you would typically check if the user exists in your database and create them if not
@@ -92,6 +101,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
                         .provider(Provider.GITHUB)
                         .providerId(githubId)
                         .enabled(true)
+                        .roles(new HashSet<>(Set.of(userRole)))
                         .build();
 
                 user = userRepository.findByEmail(email).orElseGet(() -> {
